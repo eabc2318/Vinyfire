@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-
 from vinyfire.config import DEFAULT_CONFIG, ConfigHandler
 
 
