@@ -31,11 +31,11 @@ from vinyfire.config import ConfigHandler
 # Use a temporary file so ~/.config/vinyfire/config.json stays untouched
 c = ConfigHandler(Path("/tmp/test_vinyfire.json"))
 
-print(c.get_all())               # Show default settings
-c.set("file_format", "flac")     # Update and save
-print(c.get("file_format"))      # -> "flac"
-c.reset("file_format")           # Restore default ("mp3")
-print(c.get_all())               # Verify the final config
+print(c.get_all())  # Show default settings
+c.set("file_format", "flac")  # Update and save
+print(c.get("file_format"))  # -> "flac"
+c.reset("file_format")  # Restore default ("mp3")
+print(c.get_all())  # Verify the final config
 exit()
 ```
 
