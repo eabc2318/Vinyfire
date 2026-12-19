@@ -14,9 +14,37 @@
 - **Downloader**: automated downloads via API to the configured directory.
 - **JSON Configuration**: customizable download directory path, file format, and theme.
 
+## Development & Testing
+
+```bash
+# 1. Create and activate a virtual environment (Ubuntu: install python3-venv if needed)
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Install the package and dev tools
+pip install -e ".[dev]"
+
+# 3. Run tests with coverage
+pytest --cov=vinyfire
+
+# 4. Run linter and format check
+ruff check .
+ruff format --check .
+
+# 5. Auto-format code
+ruff format .
+
+# 6. Generate API documentation
+pdoc src/vinyfire -o docs/api
+
+# 7. Build the package (.whl and .tar.gz)
+python -m build
+```
+
 ## Documentation
 
 - [Design & Architecture](docs/conception.md)
+- [Config Module](docs/config.md)
 - [CI/CD Pipeline](docs/ci-cd.md)
 - [Dependencies & Tooling](docs/dependencies.md)
 
@@ -32,12 +60,18 @@ vinyfire/
 │       ├── main.yml
 │       └── pr.yml
 ├── docs/
-│   └── conception.md
+│   ├── ci-cd.md
+│   ├── conception.md
+│   ├── config.md
+│   └── dependencies.md
 ├── src/
 │   └── vinyfire/
-│       └── .gitkeep
+│       ├── .gitkeep
+│       ├── __init__.py
+│       └── config.py
 ├── tests/
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── test_config.py
 ├── .gitignore
 ├── README.md
 └── pyproject.toml
