@@ -11,6 +11,21 @@ class Download:
         self.path = path
         self.failed = []
 
+    def selectVideo(self, videos):
+        return videos[0]
+    
+    def progressHandler(self,d):
+        self.progress = d.get("_percent_str", "?")
+        print(d.get("_percent_str", "?"))
+    
+    def safeDownload(self, songUrl):
+        try:
+            with YoutubeDL({'outtmpl':f'{self.path}/{self.downloadingObject.name}/%(title)s.%(ext)s', 'format':'m4a/bestaudio/best', "quiet": True, "no_warnings": True, "noprogress": True, 'progress_hooks':[self.progressHandler]}) as YouTube:
+                YouTube.download(songUrl)
+        except:
+            self.failed.append(("a song failed to download", "a song failed to download"))
+
+
 
 class AblumDownloader(Download):
     def __init__(self, album, path):
@@ -28,15 +43,8 @@ class AblumDownloader(Download):
             self.songs = list(filter(None, self.songs))
 
     def download(self):
-        with YoutubeDL({'format':'m4a/bestaudio/best', 'progress_hooks':[self.progressHandler]}) as YouTube:
             for song in self.songs:
-                try:
-                    threading.Thread(target=YouTube.download, args=(song,)).start()
-                except:
-                    self.failed.append(("unknown song failed to download", "unknown song failed to download"))
-            
-    def progressHandler(self,d):
-        self.progress = d.get("_percent_str", "?")
+                threading.Thread(target=self.safeDownload, args=(song,)).start()
     
     def albumToYoutubeSongUrl(self, songIndex):
         with SyncCatalogue() as spotify:
@@ -44,10 +52,11 @@ class AblumDownloader(Download):
             artist = track.first_artist.items[0].profile.name
             videos = fetchYoutubeVideos(track.name,artist)
             if len(videos)>0:
-                self.songs[songIndex] = videos[0].watch_url
+                self.songs[songIndex] = self.selectVideo(videos).watch_url
             else:
                 self.songs[songIndex] = None
                 self.failed.append((track.name, artist))
+
 
 
 class TrackDownloader(Download):
@@ -55,22 +64,18 @@ class TrackDownloader(Download):
         super().__init__(track, path)
 
     def download(self):
-        with YoutubeDL({'format':'m4a/bestaudio/best', 'progress_hooks':[self.progressHandler]}) as YouTube:
-            videos = fetchYoutubeVideos(self.downloadingObject.name, self.downloadingObject.artists)
-            if len(videos) > 0:
-                url = videos[0].watch_url
-                threading.Thread(target=YouTube.download, args=(url,)).start()
-            else:
-                self.failed.append((self.downloadingObject.name, self.downloadingObject.artists))
-
-    def progressHandler(self,d):
-        self.progress = d.get("_percent_str", "?")
+        videos = fetchYoutubeVideos(self.downloadingObject.name, self.downloadingObject.artists)
+        if len(videos) > 0:
+            url = self.selectVideo(videos).watch_url
+            threading.Thread(target=self.safeDownload, args=(url,)).start()
+        else:
+            self.failed.append((self.downloadingObject.name, self.downloadingObject.artists))
 
 
-"""m = fetchSpotifyMusicsInfo("when you dream", "Don Luxe")[0]
-m = fetchSpotifyAlbumsInfo("GTA VI", "")[0]
+m = fetchSpotifyMusicsInfo("when you dream", "Don Luxe")[0]
+#m = fetchSpotifyAlbumsInfo("GTA VI", "")[0]
 a = TrackDownloader(m, ".")
-a = AblumDownloader(m, ".")
+#a = AblumDownloader(m, "C:/Users/User/Documents/vinyfire/album")
 a.download()
-for i in range(10):
-    print(10)"""
+print(a.progress)
+
