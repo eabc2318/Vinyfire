@@ -1,7 +1,9 @@
 """Filters the results of the fetch depending on what to keep."""
 
 def SearchFilter(predicate, elementsList):
-    """Returns a list of element based on a condition.
+    """SearchFilter.
+    
+    Returns a list of element based on a condition.
 
     Args:
         predicate: function that returns true when the element should be
@@ -11,7 +13,9 @@ def SearchFilter(predicate, elementsList):
     return list(filter(None, [el if predicate(el) else None for el in elementsList]))
 
 def StrictTitleFilter(title:str, elementsList):
-    """Returns a list of songs for which the name is exaclty the title specified.
+    """StrictTitleFilter.
+    
+    Returns a list of songs for which the name is exaclty the title specified.
 
     Args:
         title: title you want to keep.
@@ -20,7 +24,9 @@ def StrictTitleFilter(title:str, elementsList):
     return SearchFilter(lambda p:p.name==title, elementsList)
 
 def TitleContainsFilter(string, elementsList):
-    """Returns a list of songs for which the title contains the string specified.
+    """TitleContainsFilter.
+    
+    Returns a list of songs for which the title contains the string specified.
 
     Args:
         string: string in the titles you want to keep.
@@ -29,7 +35,9 @@ def TitleContainsFilter(string, elementsList):
     return SearchFilter(lambda p:string in p.name)
 
 def StrictArtistsFilter(artists:str, elementsList):
-    """Returns a list of songs for which the artist name is exaclty the name specified.
+    """StrictArtistsFilter.
+    
+    Returns a list of songs for which the artist name is exaclty the name specified.
 
     Args:
         artists: artists you want to keep.
@@ -38,7 +46,9 @@ def StrictArtistsFilter(artists:str, elementsList):
     return SearchFilter(lambda p:p.artists==artists, elementsList)
 
 def ArtistsContainsFilter(artist:str, elementsList):
-    """Returns a list of songs for which the artist name contains the string specified.
+    """ArtistsContainsFilter.
+    
+    Returns a list of songs for which the artist name contains the string specified.
 
     Args:
         artist: artist in the artist name you want to keep.

@@ -1,11 +1,10 @@
 """Fetch only data to get video and music info."""
 
+from pytubefix import Search
 from spotapi import SyncCatalogue
 
-from pytubefix import Search
-
 def fetchYoutubeVideos(title:str, artist:str):
-    """fetchYoutubeVideos.
+    """FetchYoutubeVideos.
     
     Returns a list of the results of the youtube search.
     Each elements has a watch_url that contains the url to the youtube video.
@@ -17,7 +16,7 @@ def fetchYoutubeVideos(title:str, artist:str):
     return Search(f"{artist} - {title}").videos
 
 def fetchSpotifyInfo(title:str, artist:str, type:str="track", limit:int=100):
-    """fetchSpotifyInfo.
+    """FetchSpotifyInfo.
     
     Returns an object containing a list of result (maximum 100 results) of
     type 'type' based on the title and artist provided.
@@ -32,7 +31,7 @@ def fetchSpotifyInfo(title:str, artist:str, type:str="track", limit:int=100):
         return spotify.search(f"{title} {artist}", types=type, limit=limit)
 
 def fetchSpotifyMusicsInfo(title:str, artist:str, limit:int=100):
-    """fetchSpotifyMusicsInfo.
+    """FetchSpotifyMusicsInfo.
     
     Returns an object containing a list of songs (maximum 100 results)
     based on the title and artist provided.
@@ -45,7 +44,7 @@ def fetchSpotifyMusicsInfo(title:str, artist:str, limit:int=100):
     return fetchSpotifyInfo(title, artist, "track").tracks
 
 def fetchSpotifyAlbumsInfo(title:str, artist:str, limit:int=100):
-    """fetchSpotifyAlbumsInfo.
+    """FetchSpotifyAlbumsInfo.
     
     Returns an object containing a list of albums (maximum 100 results)
     based on the title and artist provided.
@@ -58,7 +57,7 @@ def fetchSpotifyAlbumsInfo(title:str, artist:str, limit:int=100):
     return fetchSpotifyInfo(title, artist, "album").albums
 
 def fetchCoverArtLink(album):
-    """fetchCoverArtLink.
+    """FetchCoverArtLink.
     
     Returns the link of the cover art of the album.
 
@@ -68,7 +67,7 @@ def fetchCoverArtLink(album):
     return album.cover_art.sources[-1]
 
 def fetchCoverArtLinkFromTrack(track):
-    """fetchCoverArtLinkFromTrack.
+    """FetchCoverArtLinkFromTrack.
     
     Search for the album of the specified track then returns the link of the
     cover art of the album.
@@ -81,7 +80,7 @@ def fetchCoverArtLinkFromTrack(track):
         return fetchCoverArtLink(album)
 
 def fetchCoverArtLinkFromAlbum(album):
-    """fetchCoverArtLinkFromAlbum.
+    """FetchCoverArtLinkFromAlbum.
     
     Returns the link of the cover art of the album.
 
