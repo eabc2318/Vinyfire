@@ -47,7 +47,7 @@ def StrictArtistsFilter(artists: str, elementsList):
         artists: artists you want to keep.
         elementsList: a list of element.
     """
-    return SearchFilter(lambda p: p.artists == artists, elementsList)
+    return SearchFilter(lambda p: p.artists.items[0].profile.name == artists, elementsList)
 
 
 def ArtistsContainsFilter(artist: str, elementsList):
@@ -59,4 +59,4 @@ def ArtistsContainsFilter(artist: str, elementsList):
         artist: artist in the artist name you want to keep.
         elementsList: a list of element.
     """
-    return SearchFilter(lambda p: artist in p.artists)
+    return SearchFilter(lambda p: artist in p.artists.items[0].profile.name)
