@@ -1,6 +1,7 @@
 """Fetch only data to get video and music info."""
 
 from spotapi import SyncCatalogue
+
 from pytubefix import Search
 
 def fetchYoutubeVideos(title:str, artist:str):
