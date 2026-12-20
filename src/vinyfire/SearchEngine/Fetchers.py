@@ -1,4 +1,4 @@
-"""fetch only data to get video and music info"""
+"""Fetch only data to get video and music info."""
 
 from spotapi import SyncCatalogue
 from pytubefix import Search
@@ -14,7 +14,7 @@ def fetchYoutubeVideos(title:str, artist:str):
     return Search(f"{artist} - {title}").videos
 
 def fetchSpotifyInfo(title:str, artist:str, type:str="track", limit:int=100):
-    """Returns an object containing a list of result (maximum 100 results) of 
+    """Returns an object containing a list of result (maximum 100 results) of
     type 'type' based on the title and artist provided.
 
     Args:
@@ -27,7 +27,7 @@ def fetchSpotifyInfo(title:str, artist:str, type:str="track", limit:int=100):
         return spotify.search(f"{title} {artist}", types=type, limit=limit)
 
 def fetchSpotifyMusicsInfo(title:str, artist:str, limit:int=100):
-    """Returns an object containing a list of songs (maximum 100 results) 
+    """Returns an object containing a list of songs (maximum 100 results)
     based on the title and artist provided.
 
     Args:
@@ -38,7 +38,7 @@ def fetchSpotifyMusicsInfo(title:str, artist:str, limit:int=100):
     return fetchSpotifyInfo(title, artist, "track").tracks
 
 def fetchSpotifyAlbumsInfo(title:str, artist:str, limit:int=100):
-    """Returns an object containing a list of albums (maximum 100 results) 
+    """Returns an object containing a list of albums (maximum 100 results)
     based on the title and artist provided.
 
     Args:
@@ -52,16 +52,16 @@ def fetchCoverArtLink(album):
     """Returns the link of the cover art of the album.
 
     Args:
-        album: an album (same type as any element of the output of fetchSpotifyAlbumsInfo)
+        album: an album (same type as any element of the output of fetchSpotifyAlbumsInfo).
     """
     return album.cover_art.sources[-1]
 
 def fetchCoverArtLinkFromTrack(track):
-    """Search for the album of the specified track then returns the link of the 
+    """Search for the album of the specified track then returns the link of the
     cover art of the album.
 
     Args:
-        track: a track (same type as any element of the output of fetchSpotifyMusicsInfo)
+        track: a track (same type as any element of the output of fetchSpotifyMusicsInfo).
     """
     with SyncCatalogue() as spotify:
         album = spotify.get_track("https://open.spotify.com/track/"+track.id).album_of_track
@@ -71,6 +71,6 @@ def fetchCoverArtLinkFromAlbum(album):
     """Returns the link of the cover art of the album.
 
     Args:
-        album: an album (same type as any element of the output of fetchSpotifyAlbumsInfo)
+        album: an album (same type as any element of the output of fetchSpotifyAlbumsInfo).
     """
     return fetchCoverArtLink(album)

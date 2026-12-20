@@ -1,12 +1,12 @@
-"""filters the results of the fetch depending on what to keep"""
+"""Filters the results of the fetch depending on what to keep."""
 
 def SearchFilter(predicate, elementsList):
     """Returns a list of element based on a condition.
 
     Args:
-        predicate: function that returns true when the element should be 
+        predicate: function that returns true when the element should be
         kept and false when it should be discarded.
-        elementsList: a list of element
+        elementsList: a list of element.
     """
     return list(filter(None, [el if predicate(el) else None for el in elementsList]))
 
@@ -15,7 +15,7 @@ def StrictTitleFilter(title:str, elementsList):
 
     Args:
         title: title you want to keep.
-        elementsList: a list of element
+        elementsList: a list of element.
     """
     return SearchFilter(lambda p:p.name==title, elementsList)
 
@@ -24,7 +24,7 @@ def TitleContainsFilter(string, elementsList):
 
     Args:
         string: string in the titles you want to keep.
-        elementsList: a list of element
+        elementsList: a list of element.
     """
     return SearchFilter(lambda p:string in p.name)
 
@@ -33,7 +33,7 @@ def StrictArtistsFilter(artists:str, elementsList):
 
     Args:
         artists: artists you want to keep.
-        elementsList: a list of element
+        elementsList: a list of element.
     """
     return SearchFilter(lambda p:p.artists==artists, elementsList)
 
@@ -42,6 +42,6 @@ def ArtistsContainsFilter(artist:str, elementsList):
 
     Args:
         artist: artist in the artist name you want to keep.
-        elementsList: a list of element
+        elementsList: a list of element.
     """
     return SearchFilter(lambda p:artist in p.artists)
