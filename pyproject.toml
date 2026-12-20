@@ -7,6 +7,7 @@ name = "vinyfire"
 version = "0.1.0"
 description = "A Python CLI application for searching and downloading music from the terminal."
 readme = "README.md"
+license = "GPL-3.0-or-later"
 requires-python = ">=3.10"
 dependencies = []
 
