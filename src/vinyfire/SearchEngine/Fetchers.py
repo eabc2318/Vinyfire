@@ -3,6 +3,7 @@
 from pytubefix import Search
 from spotapi import SyncCatalogue
 
+
 def fetchYoutubeVideos(title:str, artist:str):
     """FetchYoutubeVideos.
     
