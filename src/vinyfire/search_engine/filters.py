@@ -35,7 +35,7 @@ def TitleContainsFilter(string, elementsList):
         string: string in the titles you want to keep.
         elementsList: a list of element.
     """
-    return SearchFilter(lambda p: string in p.name)
+    return SearchFilter(lambda p: string in p.name, elementsList)
 
 
 def StrictArtistsFilter(artists: str, elementsList):
@@ -59,4 +59,4 @@ def ArtistsContainsFilter(artist: str, elementsList):
         artist: artist in the artist name you want to keep.
         elementsList: a list of element.
     """
-    return SearchFilter(lambda p: artist in p.artists.items[0].profile.name)
+    return SearchFilter(lambda p: artist in p.artists.items[0].profile.name, elementsList)
