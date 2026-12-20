@@ -1,4 +1,5 @@
 import threading
+import mutagen
 from search_engine.fetchers import *
 from yt_dlp import YoutubeDL
 from spotapi import SyncCatalogue
@@ -7,7 +8,7 @@ from spotapi import SyncCatalogue
 class Download:
     def __init__(self, object, path):
         self.downloadingObject = object
-        self.progress = 0
+        self.progress = {}
         self.path = path
         self.failed = []
 
@@ -15,8 +16,15 @@ class Download:
         return videos[0]
     
     def progressHandler(self,d):
-        self.progress = d.get("_percent_str", "?")
-        print(d.get("_percent_str", "?"))
+        self.progress[d.get("filename")] = d.get("_percent", "?")
+
+    def getProgress(self):
+        counter = 0
+        value = 0
+        for val in list(self.progress.values()):
+            counter += 1
+            value += val
+        return value/counter if counter > 0 else 0
     
     def safeDownload(self, songUrl):
         try:
@@ -57,6 +65,9 @@ class AblumDownloader(Download):
                 self.songs[songIndex] = None
                 self.failed.append((track.name, artist))
 
+    def applyCover(self):
+        covertArt = fetchCoverArtLinkFromAlbum(self.downloadingObject)
+
 
 
 class TrackDownloader(Download):
@@ -70,12 +81,16 @@ class TrackDownloader(Download):
             threading.Thread(target=self.safeDownload, args=(url,)).start()
         else:
             self.failed.append((self.downloadingObject.name, self.downloadingObject.artists))
+    
+    def applyCover(self):
+        covertArt = fetchCoverArtLinkFromTrack(self.downloadingObject)
 
-
-m = fetchSpotifyMusicsInfo("when you dream", "Don Luxe")[0]
-#m = fetchSpotifyAlbumsInfo("GTA VI", "")[0]
-a = TrackDownloader(m, ".")
-#a = AblumDownloader(m, "C:/Users/User/Documents/vinyfire/album")
-a.download()
-print(a.progress)
+"""if __name__ == '__main__':
+    m = fetchSpotifyMusicsInfo("when you dream", "Don Luxe")[0]
+    #m = fetchSpotifyAlbumsInfo("GTA VI", "")[0]
+    a = TrackDownloader(m, ".")
+    #a = AblumDownloader(m, "C:/Users/User/Documents/vinyfire/album")
+    a.download()
+    while True:
+        print(a.getProgress())"""
 
