@@ -12,6 +12,9 @@ jobs:
   cd:
     needs: ci
     uses: ./.github/workflows/cd.yml
+    permissions:
+      contents: write
+      id-token: write
     with:
       publish_release: false
       publish_pypi: false
