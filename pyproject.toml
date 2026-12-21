@@ -16,7 +16,9 @@ dependencies = [
     "pillow",
     "yt_dlp",
     "mutagen",
-    "urllib3"
+    "urllib3",
+    "rich",
+    "textual",
 ]
 
 [project.scripts]

@@ -1,0 +1,47 @@
+Screen {
+    layout: vertical;
+    background: ansi_default;
+}
+
+#banner {
+    color: #ff55cc;
+    text-style: bold;
+    padding: 0 2;
+    margin-bottom: 1;
+}
+
+#log {
+    height: 1fr;
+    padding: 0 2;
+    background: ansi_default;
+    border: none;
+    scrollbar-size: 1 1;
+}
+
+#prompt-bar {
+    dock: bottom;
+    height: 1;
+    padding: 0 2;
+    background: ansi_default;
+}
+
+#prompt-prefix {
+    width: auto;
+    color: #00ff5f;
+    text-style: bold;
+    background: ansi_default;
+}
+
+#command-input {
+    width: 1fr;
+    height: 1;
+    border: none;
+    padding: 0;
+    background: ansi_default;
+    color: #00ff5f;
+    text-style: bold;
+}
+
+#command-input:focus {
+    border: none;
+}

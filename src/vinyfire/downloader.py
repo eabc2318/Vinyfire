@@ -4,6 +4,7 @@ The downloader classes resolve Spotify tracks to YouTube videos, download the
 audio, and apply the corresponding cover artwork.
 """
 
+import shutil
 import threading
 from io import BytesIO
 from pathlib import Path
@@ -21,6 +22,25 @@ from vinyfire.search_engine.fetchers import (
     fetchYoutubeVideos,
 )
 from vinyfire.search_engine.filters import SearchFilter
+
+
+def _detect_js_runtimes() -> dict[str, dict[str, str]]:
+    """Detect an available JavaScript runtime (Node or Deno) for yt-dlp."""
+    node_path = shutil.which("node")
+    if not node_path:
+        try:
+            import nodejs_wheel
+
+            node_path = str(nodejs_wheel.executable_path("node"))
+        except Exception:
+            node_path = None
+    if node_path:
+        return {"node": {"path": node_path}}
+
+    deno_path = shutil.which("deno")
+    if deno_path:
+        return {"deno": {"path": deno_path}}
+    return {}
 
 
 class Downloader:
@@ -61,21 +81,24 @@ class Downloader:
     def safeDownload(self, songUrl, songCover):
         """Download a song and apply its cover art; record failures."""
         sanitizedName = sanitize_filename(self.downloadingObject.name)
+        ydl_opts = {
+            "outtmpl": f"{self.path}/{sanitizedName}/%(title)s.%(ext)s",
+            "format": "m4a/bestaudio/best",
+            "quiet": True,
+            "no_warnings": True,
+            "noprogress": True,
+            "remote_components": ["ejs:github"],
+            "progress_hooks": [self.progressHandler],
+        }
+        js_runtimes = _detect_js_runtimes()
+        if js_runtimes:
+            ydl_opts["js_runtimes"] = js_runtimes
         try:
-            with YoutubeDL(
-                {
-                    "outtmpl": f"{self.path}/{sanitizedName}/%(title)s.%(ext)s",
-                    "format": "m4a/bestaudio/best",
-                    "quiet": True,
-                    "no_warnings": True,
-                    "noprogress": True,
-                    "progress_hooks": [self.progressHandler],
-                }
-            ) as YouTube:
+            with YoutubeDL(ydl_opts) as YouTube:
                 YouTube.download(songUrl)
             self.applyCover(songCover)
-        except Exception:
-            self.failed.append(("a song failed to download", "a song failed to download"))
+        except Exception as error:
+            self.failed.append((self.downloadingObject.name, str(error)))
 
     def applyCover(self, covertArtLink):
         """Apply the supplied cover image to downloaded MP4 audio files."""
