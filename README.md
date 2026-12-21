@@ -61,6 +61,7 @@ python -m build
 ## Documentation
 
 - [Design & Architecture](docs/conception.md)
+- [CLI Commands](docs/commands.md)
 - [Config Module](docs/config.md)
 - [CI/CD Pipeline](docs/ci-cd.md)
 - [Dependencies & Tooling](docs/dependencies.md)
@@ -78,6 +79,7 @@ vinyfire/
 │       └── pr.yml
 ├── docs/
 │   ├── ci-cd.md
+│   ├── commands.md
 │   ├── conception.md
 │   ├── config.md
 │   └── dependencies.md
