@@ -1,20 +1,20 @@
 """Fetch only data to get video and music info."""
 
-from pytubefix import Search
 from spotapi import SyncCatalogue
+from ytmusicapi import YTMusic
 
 
 def fetchYoutubeVideos(title: str, artist: str):
     """FetchYoutubeVideos.
 
-    Returns a list of the results of the youtube search.
-    Each elements has a watch_url that contains the url to the youtube video.
+    Returns a list of the results of the youtube music search.
+    Each elements has a videoId that contains the id to the youtube music.
 
     Args:
         title: String containing the title of the video to search for.
         artist: String containing the artist(s) name(s) to search for.
     """
-    return Search(f"{artist} - {title}").videos
+    return YTMusic().search(f"{artist} - {title}", filter="songs")
 
 
 def fetchSpotifyInfo(title: str, artist: str, type: str = "track", limit: int = 100):

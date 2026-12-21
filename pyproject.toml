@@ -12,6 +12,11 @@ requires-python = ">=3.10"
 dependencies = [
     "pytubefix",
     "spotapi",
+    "ytmusicapi",
+    "pillow",
+    "yt_dlp",
+    "mutagen",
+    "urllib3"
 ]
 
 [project.scripts]
