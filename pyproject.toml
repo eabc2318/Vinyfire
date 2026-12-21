@@ -13,7 +13,7 @@ dependencies = [
     "pytubefix",
     "spotapi",
     "ytmusicapi",
-    "PIL",
+    "pillow",
     "yt_dlp",
     "mutagen",
     "io",
