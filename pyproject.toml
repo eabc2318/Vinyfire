@@ -9,7 +9,10 @@ description = "A Python CLI application for searching and downloading music from
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "pytubefix",
+    "spotapi",
+]
 
 [project.scripts]
 vinyfire = "vinyfire.cli:main"
