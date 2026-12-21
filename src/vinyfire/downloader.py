@@ -9,13 +9,18 @@ from io import BytesIO
 from pathlib import Path
 from urllib.request import urlopen
 
-from PIL import Image
 from mutagen.mp4 import MP4, MP4Cover
-from search_engine.fetchers import *
-from search_engine.filters import *
+from PIL import Image
 from spotapi import SyncCatalogue
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import sanitize_filename
+
+from vinyfire.search_engine.fetchers import (
+    fetchCoverArtLinkFromAlbum,
+    fetchCoverArtLinkFromTrack,
+    fetchYoutubeVideos,
+)
+from vinyfire.search_engine.filters import SearchFilter
 
 
 class Downloader:
@@ -30,7 +35,13 @@ class Downloader:
 
     def selectVideo(self, videos):
         """Select the video to download from the search results."""
-        titleFilter = lambda elementsList:SearchFilter(lambda p: (self.downloadingObject.name in p['title']), elementsList)
+
+        def titleFilter(elementsList):
+            return SearchFilter(
+                lambda p: self.downloadingObject.name in p["title"],
+                elementsList,
+            )
+
         filtered = titleFilter(videos)
         return filtered[0] if len(filtered) > 0 else videos[0]
 
@@ -63,28 +74,21 @@ class Downloader:
             ) as YouTube:
                 YouTube.download(songUrl)
             self.applyCover(songCover)
-        except:
+        except Exception:
             self.failed.append(("a song failed to download", "a song failed to download"))
-        
 
     def applyCover(self, covertArtLink):
         """Apply the supplied cover image to downloaded MP4 audio files."""
         coverArtImage = Image.open(urlopen(covertArtLink.url))
         coverArtJpeg = self.coverArtToJpeg(coverArtImage)
         sanitizedName = sanitize_filename(self.downloadingObject.name)
-        files = [
-            f
-            for f in Path(f"{self.path}/{sanitizedName}/").iterdir()
-            if f.is_file()
-        ]
+        files = [f for f in Path(f"{self.path}/{sanitizedName}/").iterdir() if f.is_file()]
         for file in files:
             try:
                 music = MP4(str(file))
-                music["covr"] = [
-                    MP4Cover(coverArtJpeg, imageformat=MP4Cover.FORMAT_JPEG)
-                ]
+                music["covr"] = [MP4Cover(coverArtJpeg, imageformat=MP4Cover.FORMAT_JPEG)]
                 music.save()
-            except:
+            except Exception:
                 pass
 
     def coverArtToJpeg(self, covertArt):
@@ -138,7 +142,7 @@ class AlbumDownloader(Downloader):
             videos = fetchYoutubeVideos(track.name, artist)
             if len(videos) > 0:
                 videoId = self.selectVideo(videos)["videoId"]
-                self.songs[songIndex] = f'https://music.youtube.com/watch?v={videoId}'
+                self.songs[songIndex] = f"https://music.youtube.com/watch?v={videoId}"
             else:
                 self.songs[songIndex] = None
                 self.failed.append((track.name, artist))
@@ -160,12 +164,10 @@ class TrackDownloader(Downloader):
         covertArtLink = fetchCoverArtLinkFromTrack(self.downloadingObject)
         if len(videos) > 0:
             videoId = self.selectVideo(videos)["videoId"]
-            url = f'https://music.youtube.com/watch?v={videoId}'
+            url = f"https://music.youtube.com/watch?v={videoId}"
             threading.Thread(
                 target=self.safeDownload,
                 args=(url, covertArtLink),
             ).start()
         else:
-            self.failed.append(
-                (self.downloadingObject.name, self.downloadingObject.artists)
-            )
+            self.failed.append((self.downloadingObject.name, self.downloadingObject.artists))

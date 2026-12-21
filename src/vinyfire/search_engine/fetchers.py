@@ -1,7 +1,7 @@
 """Fetch only data to get video and music info."""
 
-from ytmusicapi import YTMusic
 from spotapi import SyncCatalogue
+from ytmusicapi import YTMusic
 
 
 def fetchYoutubeVideos(title: str, artist: str):
