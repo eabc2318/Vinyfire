@@ -6,7 +6,7 @@ from vinyfire.command import parse_command
 
 
 def test_parse_config_set() -> None:
-    """config set parses command, action, key, and value."""
+    """Config set parses command, action, key, and value."""
     args = parse_command(["config", "set", "file_format", "flac"])
 
     assert args.command == "config"
@@ -16,7 +16,7 @@ def test_parse_config_set() -> None:
 
 
 def test_parse_config_get() -> None:
-    """config get parses the requested key."""
+    """Config get parses the requested key."""
     args = parse_command(["config", "get", "file_format"])
 
     assert args.command == "config"
@@ -25,7 +25,7 @@ def test_parse_config_get() -> None:
 
 
 def test_parse_config_list() -> None:
-    """config list parses without extra arguments."""
+    """Config list parses without extra arguments."""
     args = parse_command(["config", "list"])
 
     assert args.command == "config"
@@ -33,7 +33,7 @@ def test_parse_config_list() -> None:
 
 
 def test_parse_config_reset_optional_key() -> None:
-    """config reset accepts an optional key argument."""
+    """Config reset accepts an optional key argument."""
     args_all = parse_command(["config", "reset"])
     args_one = parse_command(["config", "reset", "theme"])
 
@@ -44,7 +44,7 @@ def test_parse_config_reset_optional_key() -> None:
 
 
 def test_parse_search_defaults() -> None:
-    """search parses a title with default artist, type, and limit."""
+    """Search parses a title with default artist, type, and limit."""
     args = parse_command(["search", "Poison Tree"])
 
     assert args.command == "search"
@@ -55,7 +55,7 @@ def test_parse_search_defaults() -> None:
 
 
 def test_parse_search_with_options() -> None:
-    """search parses artist, type, and limit options."""
+    """Search parses artist, type, and limit options."""
     args = parse_command(
         [
             "search",
@@ -77,7 +77,7 @@ def test_parse_search_with_options() -> None:
 
 
 def test_parse_filter_options() -> None:
-    """filter parses title, artist, and strict matching flags."""
+    """Filter parses title, artist, and strict matching flags."""
     args = parse_command(
         [
             "filter",
