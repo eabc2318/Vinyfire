@@ -12,6 +12,7 @@ from urllib.request import urlopen
 from PIL import Image
 from mutagen.mp4 import MP4, MP4Cover
 from search_engine.fetchers import *
+from search_engine.filters import *
 from spotapi import SyncCatalogue
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import sanitize_filename
@@ -29,7 +30,9 @@ class Downloader:
 
     def selectVideo(self, videos):
         """Select the video to download from the search results."""
-        return videos[0]
+        titleFilter = lambda elementsList:SearchFilter(lambda p: (self.downloadingObject.name in p['title']), elementsList)
+        filtered = titleFilter(videos)
+        return filtered[0] if len(filtered) > 0 else videos[0]
 
     def progressHandler(self, d):
         """Update the recorded progress for a downloaded file."""
@@ -46,8 +49,8 @@ class Downloader:
 
     def safeDownload(self, songUrl, songCover):
         """Download a song and apply its cover art; record failures."""
+        sanitizedName = sanitize_filename(self.downloadingObject.name)
         try:
-            sanitizedName = sanitize_filename(self.downloadingObject.name)
             with YoutubeDL(
                 {
                     "outtmpl": f"{self.path}/{sanitizedName}/%(title)s.%(ext)s",
@@ -61,9 +64,8 @@ class Downloader:
                 YouTube.download(songUrl)
             self.applyCover(songCover)
         except:
-            self.failed.append(
-                ("a song failed to download", "a song failed to download")
-            )
+            self.failed.append(("a song failed to download", "a song failed to download"))
+        
 
     def applyCover(self, covertArtLink):
         """Apply the supplied cover image to downloaded MP4 audio files."""
@@ -92,7 +94,7 @@ class Downloader:
         return buffer.getvalue()
 
 
-class AblumDownloader(Downloader):
+class AlbumDownloader(Downloader):
     """Resolve and download all tracks belonging to a Spotify album."""
 
     def __init__(self, album, path):
@@ -116,13 +118,17 @@ class AblumDownloader(Downloader):
             self.songs = list(filter(None, self.songs))
 
     def download(self):
-        """Start a download thread for each resolved album track."""
-        covertArtLink = fetchCoverArtLinkFromAlbum(self.downloadingObject)
+        """Start a download thread."""
+        threading.Thread(
+            target=self.downloadAlbum,
+            args=(),
+        ).start()
+
+    def downloadAlbum(self):
+        """Start a download for each resolved album track."""
+        coverArtLink = fetchCoverArtLinkFromAlbum(self.downloadingObject)
         for song in self.songs:
-            threading.Thread(
-                target=self.safeDownload,
-                args=(song, covertArtLink),
-            ).start()
+            self.safeDownload(song, coverArtLink)
 
     def albumToYoutubeSongUrl(self, songIndex):
         """Replace an album track with its matching YouTube URL."""
@@ -131,7 +137,8 @@ class AblumDownloader(Downloader):
             artist = track.first_artist.items[0].profile.name
             videos = fetchYoutubeVideos(track.name, artist)
             if len(videos) > 0:
-                self.songs[songIndex] = self.selectVideo(videos).watch_url
+                videoId = self.selectVideo(videos)["videoId"]
+                self.songs[songIndex] = f'https://music.youtube.com/watch?v={videoId}'
             else:
                 self.songs[songIndex] = None
                 self.failed.append((track.name, artist))
@@ -152,7 +159,8 @@ class TrackDownloader(Downloader):
         )
         covertArtLink = fetchCoverArtLinkFromTrack(self.downloadingObject)
         if len(videos) > 0:
-            url = self.selectVideo(videos).watch_url
+            videoId = self.selectVideo(videos)["videoId"]
+            url = f'https://music.youtube.com/watch?v={videoId}'
             threading.Thread(
                 target=self.safeDownload,
                 args=(url, covertArtLink),
